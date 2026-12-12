@@ -10,6 +10,13 @@ if ("serviceWorker" in navigator) {
     });
   }
 
+document.getElementById("testAPI").addEventListener(
+"click", () => {
+   fetch("/api/test")
+  .then(response=> response.json())
+  .then(data => {document.getElementById("output").textContent = data.message})
+  }
+)
 
 const findRecordButton = document.getElementById("find-record");
 const clockInButton = document.getElementById("clock-in");
