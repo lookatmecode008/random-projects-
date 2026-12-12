@@ -1,0 +1,52 @@
+[1mdiff --git a/AttAppV3/public/index.html b/AttAppV3/public/index.html[m
+[1mindex 6c34f3c..ef15e74 100644[m
+[1m--- a/AttAppV3/public/index.html[m
+[1m+++ b/AttAppV3/public/index.html[m
+[36m@@ -16,7 +16,12 @@[m
+   </head>[m
+ [m
+   <body class="app-shell">[m
+[31m-      <header class="topbar">[m
+[32m+[m[41m     [m
+[32m+[m	[32m<button id="testAPI">Test API</button>[m
+[32m+[m	[32m<p id="output" style="height:300px"></p>[m
+[32m+[m
+[32m+[m
+[32m+[m[32m <header class="topbar">[m
+         <img src="./Logo Zoom.jpeg" alt="Are Aganeng Logo" />[m
+         <!-- <div aria-label="Attendance Register">[m
+           <div class="brand-mark" aria-hidden="true">[m
+[1mdiff --git a/AttAppV3/public/scripts.js b/AttAppV3/public/scripts.js[m
+[1mindex ae78989..b041899 100644[m
+[1m--- a/AttAppV3/public/scripts.js[m
+[1m+++ b/AttAppV3/public/scripts.js[m
+[36m@@ -10,6 +10,13 @@[m [mif ("serviceWorker" in navigator) {[m
+     });[m
+   }[m
+ [m
+[32m+[m[32mdocument.getElementById("testAPI").addEventListener([m
+[32m+[m[32m"click", () => {[m
+[32m+[m[32m   fetch("/api/test")[m
+[32m+[m[32m  .then(response=> response.json())[m
+[32m+[m[32m  .then(data => {document.getElementById("output").textContent = data.message})[m
+[32m+[m[32m  }[m
+[32m+[m[32m)[m
+ [m
+ const findRecordButton = document.getElementById("find-record");[m
+ const clockInButton = document.getElementById("clock-in");[m
+[1mdiff --git a/AttAppV3/server.js b/AttAppV3/server.js[m
+[1mindex 5fdbbf6..4959c50 100644[m
+[1m--- a/AttAppV3/server.js[m
+[1m+++ b/AttAppV3/server.js[m
+[36m@@ -4,6 +4,11 @@[m [mconst app = express();[m
+ [m
+ app.use(express.static("public"));[m
+ [m
+[32m+[m[32mapp.get("/api/test", (req,res)=>{res.json({[m
+[32m+[m[32mmessage:"This message comes form the server",[m
+[32m+[m[32mstatus:"Online"});[m
+[32m+[m[32m});[m
+[32m+[m
+ app.listen(3000, ()=>{[m
+   console.log("we good, dawg!")[m
+ })[m
