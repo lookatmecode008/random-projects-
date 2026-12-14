@@ -11,6 +11,18 @@ app.get("/api/test", (req, res) => {
   });
 });
 
+app.use(express.json());
+
+app.post("/api/attendance", (req, res) => {
+  const attendance = req.body;
+
+  //shows in vs code terminal
+  console.log(`We got ${attendance}`);
+  res
+    .status(201)
+    .json({ message: `We got the employee, bro`, received: "attendance" });
+});
+
 app.listen(3000, () => {
   console.log("we good, dawg!");
 });

@@ -1,22 +1,45 @@
 if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .then((registration) => {
-          console.log("PWA registered:", registration.scope);
-        })
-        .catch((error) => {
-          console.error("PWA registration failed:", error);
-        });
-    });
-  }
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./service-worker.js")
+      .then((registration) => {
+        console.log("PWA registered:", registration.scope);
+      })
+      .catch((error) => {
+        console.error("PWA registration failed:", error);
+      });
+  });
+}
 
-document.getElementById("testAPI").addEventListener(
-"click", () => {
-   fetch("/api/test")
-  .then(response=> response.json())
-  .then(data => {document.getElementById("output").textContent = data.message})
-  }
-)
+document.getElementById("testAPI").addEventListener("click", () => {
+  fetch("/api/test")
+    .then((response) => response.json())
+    .then((data) => {
+      document.getElementById("output").textContent = data.message;
+    });
+});
+
+document.getElementById("testSubmit").addEventListener("click", () => {
+  fetch("/api/attendance", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      employeeId: "007",
+      time: "07:43",
+      date: "04-04-2026",
+    }),
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      document.getElementById("submitOutput").textContent = data.message;
+      console.log(data);
+    })
+    .catch((error) => {
+      console.error("Request failed bc", error);
+    });
+});
 
 const findRecordButton = document.getElementById("find-record");
 const clockInButton = document.getElementById("clock-in");
@@ -25,27 +48,28 @@ const employeeIdInput = document.getElementById("employee-id");
 var employeeNameOutput = document.querySelector(".identity-name");
 var employeeDepartmentOutput = document.querySelector(".identity-message");
 
-
 let employeeDatabase = [];
 // this app waits for this fucntion run completely before continuing since the CSV mcut load before attendance can be checked.
-// we have to wait for the file to be fetched completely first, then wait for its content to be read as text in order for it to be useable. 
+// we have to wait for the file to be fetched completely first, then wait for its content to be read as text in order for it to be useable.
 
 fetch("./listOfEmployees.csv")
-  .then(response => response.text())
+  .then((response) => response.text())
   .then((data) => {
-      const rows = data.split(/\r?\n/);
-      const headers = rows.shift().split(";");
-      return employeeDatabase = rows.map((row) => {
-          const values = row.split(";");
-          return Object.fromEntries(
-            headers.map((header, index) => [
-              header.trim(),
-              values[index]?.trim() ?? "",
-            ]))});
-        findRecord()          // atp, the database has ben loaded and read
-      })
-    
-    .catch((error) => console.error(error));
+    const rows = data.split(/\r?\n/);
+    const headers = rows.shift().split(";");
+    return (employeeDatabase = rows.map((row) => {
+      const values = row.split(";");
+      return Object.fromEntries(
+        headers.map((header, index) => [
+          header.trim(),
+          values[index]?.trim() ?? "",
+        ]),
+      );
+    }));
+    findRecord(); // atp, the database has ben loaded and read
+  })
+
+  .catch((error) => console.error(error));
 
 let currentEmployee = null;
 let attendanceRegistry =
@@ -97,9 +121,8 @@ function updateButtonsAndStatus(employeeId) {
   return status;
 }
 
-
 function findRecord() {
-   //console.log(employeeDatabase)
+  //console.log(employeeDatabase)
   const employeeId = employeeIdInput.value.trim();
   const foundEmployee = employeeDatabase.find(
     (record) => record.Id === employeeId,
